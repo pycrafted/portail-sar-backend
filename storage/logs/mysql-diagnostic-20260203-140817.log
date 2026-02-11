@@ -1,0 +1,38 @@
+[2026-02-03 14:08:17.631] [INFO] ========== DEBUT DIAGNOSTIC MYSQL ==========
+[2026-02-03 14:08:17.648] [INFO] Backend root: C:\Users\hp\Desktop\internet\portail-sar-backend
+[2026-02-03 14:08:17.650] [INFO] Fichier de log: C:\Users\hp\Desktop\internet\portail-sar-backend\storage\logs\mysql-diagnostic-20260203-140817.log
+[2026-02-03 14:08:17.652] [INFO] --- 1. Configuration .env (DB_*) ---
+[2026-02-03 14:08:17.671] [INFO]   DB_CONNECTION=mysql
+[2026-02-03 14:08:17.673] [INFO]   DB_HOST=127.0.0.1
+[2026-02-03 14:08:17.675] [INFO]   DB_PORT=3306
+[2026-02-03 14:08:17.677] [INFO]   DB_DATABASE=portail_sar
+[2026-02-03 14:08:17.678] [INFO]   DB_USERNAME=portail_sar_user
+[2026-02-03 14:08:17.680] [INFO]   DB_PASSWORD=***
+[2026-02-03 14:08:17.681] [INFO] --- 2. Binaires MySQL ---
+[2026-02-03 14:08:17.683] [INFO]   mysqld.exe trouve: C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe
+[2026-02-03 14:08:17.701] [INFO]   Version: C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe  Ver 8.0.45 for Win64 on x86_64 (MySQL Community Server - GPL)
+[2026-02-03 14:08:17.703] [INFO] --- 3. Port 3306 ---
+[2026-02-03 14:08:18.154] [WARN]   Aucun processus n'ecoute sur le port 3306 (MySQL non demarre ou autre port).
+[2026-02-03 14:08:20.180] [ERROR]   Test TCP 127.0.0.1:3306 -> REFUSE ou timeout (MySQL ne repond pas).
+[2026-02-03 14:08:20.183] [INFO] --- 4. Processus MySQL (mysqld, mysql) ---
+[2026-02-03 14:08:20.189] [WARN]   Aucun processus mysqld/mysql en cours d'execution.
+[2026-02-03 14:08:20.193] [INFO] --- 5. Services Windows (MySQL / MariaDB) ---
+[2026-02-03 14:08:20.215] [WARN]   Aucun service Windows contenant 'mysql' ou 'mariadb'.
+[2026-02-03 14:08:20.218] [INFO] --- 6. Test client mysql (localhost, user root) ---
+[2026-02-03 14:08:22.282] [ERROR]   mysql -h 127.0.0.1 -P 3306 -u root -> Echec: ERROR 2003 (HY000): Can't connect to MySQL server on '127.0.0.1:3306' (10061)
+[2026-02-03 14:08:22.283] [INFO] --- 7. Test connexion PHP/PDO (valeurs .env) ---
+[2026-02-03 14:08:24.384] [INFO]   Fichier .env charge: C:\Users\hp\Desktop\internet\portail-sar-backend\.env
+[2026-02-03 14:08:24.386] [INFO]   DB_CONNECTION=mysql
+[2026-02-03 14:08:24.388] [INFO]   DB_HOST=127.0.0.1
+[2026-02-03 14:08:24.389] [INFO]   DB_PORT=3306
+[2026-02-03 14:08:24.390] [INFO]   DB_DATABASE=portail_sar
+[2026-02-03 14:08:24.392] [INFO]   DB_USERNAME=portail_sar_user
+[2026-02-03 14:08:24.394] [INFO]   DB_PASSWORD=***
+[2026-02-03 14:08:24.395] [INFO]   DSN utilise: mysql:host=127.0.0.1;port=3306;dbname=portail_sar;charset=utf8mb4
+[2026-02-03 14:08:24.396] [INFO]   Tentative PDO::__construct()...
+[2026-02-03 14:08:24.398] [INFO]   ERREUR PDO: SQLSTATE[HY000] [2002] Aucune connexion nÔÇÖa pu +¬tre +®tablie car lÔÇÖordinateur cible lÔÇÖa express+®ment refus+®e
+[2026-02-03 14:08:24.399] [INFO]   Code: 2002
+[2026-02-03 14:08:24.401] [INFO]   Trace: #0 C:\Users\hp\Desktop\internet\portail-sar-backend\scripts\test-db-connection.php(66): PDO->__construct('mysql:host=127....', 'portail_sar_use...', Object(SensitiveParameterValue), Array)
+[2026-02-03 14:08:24.403] [INFO]   #1 {main}
+[2026-02-03 14:08:24.404] [INFO] ========== FIN DIAGNOSTIC ==========
+[2026-02-03 14:08:24.423] [INFO] Log complet: C:\Users\hp\Desktop\internet\portail-sar-backend\storage\logs\mysql-diagnostic-20260203-140817.log

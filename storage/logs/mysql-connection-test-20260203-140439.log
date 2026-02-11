@@ -1,0 +1,13 @@
+[2026-02-03 14:04:39.000] Fichier .env charge: C:\Users\hp\Desktop\internet\portail-sar-backend\.env
+[2026-02-03 14:04:39.000] DB_CONNECTION=mysql
+[2026-02-03 14:04:39.000] DB_HOST=127.0.0.1
+[2026-02-03 14:04:39.000] DB_PORT=3306
+[2026-02-03 14:04:39.000] DB_DATABASE=portail_sar
+[2026-02-03 14:04:39.000] DB_USERNAME=portail_sar_user
+[2026-02-03 14:04:39.000] DB_PASSWORD=***
+[2026-02-03 14:04:39.000] DSN utilise: mysql:host=127.0.0.1;port=3306;dbname=portail_sar;charset=utf8mb4
+[2026-02-03 14:04:39.000] Tentative PDO::__construct()...
+[2026-02-03 14:04:41.000] ERREUR PDO: SQLSTATE[HY000] [2002] Aucune connexion n’a pu être établie car l’ordinateur cible l’a expressément refusée
+[2026-02-03 14:04:41.000] Code: 2002
+[2026-02-03 14:04:41.000] Trace: #0 C:\Users\hp\Desktop\internet\portail-sar-backend\scripts\test-db-connection.php(66): PDO->__construct('mysql:host=127....', 'portail_sar_use...', Object(SensitiveParameterValue), Array)
+#1 {main}
