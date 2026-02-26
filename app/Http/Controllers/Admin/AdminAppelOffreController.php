@@ -23,7 +23,8 @@ class AdminAppelOffreController extends Controller
      */
     public function create()
     {
-        return view('admin.appel-offres-form');
+        $nextReference = $this->generateReference();
+        return view('admin.appel-offres-form', compact('nextReference'));
     }
 
     /**
@@ -32,31 +33,30 @@ class AdminAppelOffreController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'reference' => 'required|string|unique:appel_offres,reference',
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'title_en' => 'nullable|string|max:255',
+            'title'          => 'required|string|max:255',
+            'description'    => 'required|string',
+            'title_en'       => 'nullable|string|max:255',
             'description_en' => 'nullable|string',
-            'category' => 'required|in:equipment,services,supplies,works',
-            'budget' => 'required|string',
-            'deadline' => 'required|date',
-            'publish_date' => 'required|date',
-            'status' => 'required|in:active,closed',
+            'category'       => 'required|in:equipment,services,supplies,works',
+            'deadline'       => 'required|date',
+            'status'         => 'required|in:active,closed',
+            'pdf'            => 'nullable|file|mimes:pdf|max:20480',
         ]);
 
-        // Gérer les documents uploadés
-        $documents = [];
-        if ($request->hasFile('documents')) {
-            foreach ($request->file('documents') as $file) {
-                $path = $file->store('appel-offres', 'public');
-                $documents[] = [
-                    'name' => $file->getClientOriginalName(),
-                    'size' => $this->formatFileSize($file->getSize()),
-                    'path' => $path,
-                ];
-            }
-        }
+        $validated['reference']    = $this->generateReference();
+        $validated['publish_date'] = now()->toDateString();
+        $validated['budget']       = null;
 
+        $documents = [];
+        if ($request->hasFile('pdf')) {
+            $file       = $request->file('pdf');
+            $path       = $file->store('appel-offres', 'public');
+            $documents[] = [
+                'name' => $file->getClientOriginalName(),
+                'size' => $this->formatFileSize($file->getSize()),
+                'path' => $path,
+            ];
+        }
         $validated['documents'] = $documents;
 
         AppelOffre::create($validated);
@@ -70,8 +70,9 @@ class AdminAppelOffreController extends Controller
      */
     public function edit($id)
     {
-        $appelOffre = AppelOffre::findOrFail($id);
-        return view('admin.appel-offres-form', compact('appelOffre'));
+        $appelOffre    = AppelOffre::findOrFail($id);
+        $nextReference = null;
+        return view('admin.appel-offres-form', compact('appelOffre', 'nextReference'));
     }
 
     /**
@@ -82,33 +83,32 @@ class AdminAppelOffreController extends Controller
         $appelOffre = AppelOffre::findOrFail($id);
 
         $validated = $request->validate([
-            'reference' => 'required|string|unique:appel_offres,reference,' . $id,
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
-            'title_en' => 'nullable|string|max:255',
+            'title'          => 'required|string|max:255',
+            'description'    => 'required|string',
+            'title_en'       => 'nullable|string|max:255',
             'description_en' => 'nullable|string',
-            'category' => 'required|in:equipment,services,supplies,works',
-            'budget' => 'required|string',
-            'deadline' => 'required|date',
-            'publish_date' => 'required|date',
-            'status' => 'required|in:active,closed',
+            'category'       => 'required|in:equipment,services,supplies,works',
+            'deadline'       => 'required|date',
+            'status'         => 'required|in:active,closed',
+            'pdf'            => 'nullable|file|mimes:pdf|max:20480',
         ]);
 
-        // Gérer les nouveaux documents
-        $existingDocuments = $appelOffre->documents ?? [];
-        
-        if ($request->hasFile('documents')) {
-            foreach ($request->file('documents') as $file) {
-                $path = $file->store('appel-offres', 'public');
-                $existingDocuments[] = [
-                    'name' => $file->getClientOriginalName(),
-                    'size' => $this->formatFileSize($file->getSize()),
-                    'path' => $path,
-                ];
+        if ($request->hasFile('pdf')) {
+            // Supprimer l'ancien PDF
+            if ($appelOffre->documents) {
+                foreach ($appelOffre->documents as $doc) {
+                    Storage::disk('public')->delete($doc['path']);
+                }
             }
-        }
 
-        $validated['documents'] = $existingDocuments;
+            $file = $request->file('pdf');
+            $path = $file->store('appel-offres', 'public');
+            $validated['documents'] = [[
+                'name' => $file->getClientOriginalName(),
+                'size' => $this->formatFileSize($file->getSize()),
+                'path' => $path,
+            ]];
+        }
 
         $appelOffre->update($validated);
 
@@ -123,7 +123,6 @@ class AdminAppelOffreController extends Controller
     {
         $appelOffre = AppelOffre::findOrFail($id);
 
-        // Supprimer les fichiers associés
         if ($appelOffre->documents) {
             foreach ($appelOffre->documents as $doc) {
                 if (isset($doc['path'])) {
@@ -139,16 +138,35 @@ class AdminAppelOffreController extends Controller
     }
 
     /**
+     * Génère la prochaine référence automatique (AO-SAR-YYYY-NNN)
+     */
+    private function generateReference(): string
+    {
+        $year   = now()->year;
+        $prefix = "AO-SAR-{$year}-";
+
+        $last = AppelOffre::where('reference', 'like', $prefix . '%')
+            ->orderBy('reference', 'desc')
+            ->first();
+
+        $nextNum = $last
+            ? ((int) substr($last->reference, strlen($prefix))) + 1
+            : 1;
+
+        return $prefix . str_pad($nextNum, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * Formate la taille du fichier
      */
-    private function formatFileSize($bytes)
+    private function formatFileSize($bytes): string
     {
         $units = ['B', 'KB', 'MB', 'GB'];
         $bytes = max($bytes, 0);
-        $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
-        $pow = min($pow, count($units) - 1);
+        $pow   = floor(($bytes ? log($bytes) : 0) / log(1024));
+        $pow   = min($pow, count($units) - 1);
         $bytes /= pow(1024, $pow);
-        
+
         return round($bytes, 2) . ' ' . $units[$pow];
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ActualiteController;
 use App\Http\Controllers\Api\SarController;
 use App\Http\Controllers\Api\InternshipApplicationController;
 use App\Http\Controllers\Api\AppelOffreSoumissionController;
+use App\Http\Controllers\Api\ContactMessageController;
 use App\Models\SafetyMetric;
 
 Route::get('/user', function (Request $request) {
@@ -34,8 +35,20 @@ Route::prefix('sar')->group(function () {
     Route::get('/questions', [SarController::class, 'questions']);
 });
 
+// Offres d'emploi
+Route::get('/offre-emplois', [\App\Http\Controllers\Api\OffreEmploiController::class, 'index']);
+
+// Images Hero (carousel page d'accueil)
+Route::get('/hero-images', [\App\Http\Controllers\Api\HeroImageController::class, 'index']);
+
+// Demandes d'agrément fournisseur
+Route::post('/demande-agrement', [\App\Http\Controllers\Api\DemandeAgrementController::class, 'store']);
+
 // Demandes de stage
 Route::post('/internships/applications', [InternshipApplicationController::class, 'store']);
+
+// Messages de contact
+Route::post('/contact', [ContactMessageController::class, 'store']);
 
 // Jours sans accident (section Sécurité)
 Route::get('/safety/days-without-accident', function () {

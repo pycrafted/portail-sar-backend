@@ -54,6 +54,10 @@
                                     ['route' => 'admin.appel-offres.index', 'label' => 'Appels d\'offres'],
                                     ['route' => 'admin.safety', 'label' => 'Jours sans accident'],
                                     ['route' => 'admin.internships.applications.index', 'label' => 'Demandes de stage'],
+                                    ['route' => 'admin.offre-emplois.index', 'label' => 'Offres d\'emploi'],
+                                    ['route' => 'admin.hero-images.index', 'label' => 'Images Hero'],
+                                    ['route' => 'admin.demande-agrements.index', 'label' => 'Demandes d\'agrément'],
+                                    ['route' => 'admin.contact-messages.index', 'label' => 'Messages Contact'],
                                 ];
                             ?>
                             <?php $__currentLoopData = $items; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $item): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>

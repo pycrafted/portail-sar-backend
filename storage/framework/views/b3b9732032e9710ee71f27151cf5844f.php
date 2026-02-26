@@ -66,9 +66,16 @@
                                     <?php echo e($actualite->title); ?>
 
                                 </div>
-                                <div class="mt-1 text-xs text-slate-500">
-                                    <?php echo e($actualite->date ? $actualite->date->format('d/m/Y') : 'Date non définie'); ?>
+                                <div class="mt-1 flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs text-slate-500">
+                                        <?php echo e($actualite->date ? $actualite->date->format('d/m/Y') : 'Date non définie'); ?>
 
+                                    </span>
+                                    <?php if($actualite->locally_edited): ?>
+                                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-700 border border-amber-200">
+                                            ✎ Édité localement — protégé
+                                        </span>
+                                    <?php endif; ?>
                                 </div>
                             </td>
                             <td class="px-4 sm:px-6 py-3 text-sm text-slate-900">
@@ -76,11 +83,21 @@
 
                             </td>
                             <td class="px-4 sm:px-6 py-3">
-                                <div class="flex justify-end gap-2">
+                                <div class="flex justify-end gap-2 flex-wrap">
                                     <a href="<?php echo e(route('admin.actualites.edit', $actualite->id)); ?>"
                                        class="inline-flex items-center rounded-full border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-red-500/70 hover:text-red-700 hover:bg-red-50/40 transition-colors">
                                         Modifier
                                     </a>
+                                    <?php if($actualite->locally_edited): ?>
+                                        <form action="<?php echo e(route('admin.actualites.unlock-sync', $actualite->id)); ?>" method="POST">
+                                            <?php echo csrf_field(); ?>
+                                            <button type="submit"
+                                                    title="Permettre à LinkedIn de réécraser ce contenu"
+                                                    class="inline-flex items-center rounded-full border border-amber-200 px-3 py-1.5 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 hover:border-amber-300 transition-colors">
+                                                ↺ Resync
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
                                     <form
                                         action="<?php echo e(route('admin.actualites.destroy', $actualite->id)); ?>"
                                         method="POST"

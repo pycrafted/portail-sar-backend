@@ -1,0 +1,135 @@
+@extends('admin.layout')
+
+@section('title', isset($offre) ? 'Modifier une offre d\'emploi' : 'Créer une offre d\'emploi')
+
+@section('content')
+    <div class="flex items-start justify-between gap-4 mb-6 flex-wrap">
+        <div>
+            <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-slate-900">
+                {{ isset($offre) ? 'Modifier une offre d\'emploi' : 'Créer une offre d\'emploi' }}
+            </h2>
+            <p class="text-sm text-slate-500">
+                Les offres actives s'affichent sur la page Recrutement du site.
+            </p>
+        </div>
+        <a href="{{ route('admin.offre-emplois.index') }}"
+           class="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+            ← Retour à la liste
+        </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+        <form action="{{ isset($offre) ? route('admin.offre-emplois.update', $offre->id) : route('admin.offre-emplois.store') }}"
+              method="POST"
+              class="space-y-6">
+            @csrf
+            @if (isset($offre))
+                @method('PUT')
+            @endif
+
+            @if ($errors->any())
+                <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl text-sm">
+                    <ul class="list-disc list-inside space-y-0.5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            {{-- Titre FR / EN --}}
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Titre (français) *</label>
+                    <input type="text" name="title"
+                           value="{{ old('title', $offre->title ?? '') }}"
+                           placeholder="Ingénieur Procédés"
+                           required
+                           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Titre (anglais)</label>
+                    <input type="text" name="title_en"
+                           value="{{ old('title_en', $offre->title_en ?? '') }}"
+                           placeholder="Process Engineer"
+                           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100">
+                </div>
+            </div>
+
+            {{-- Description FR / EN --}}
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Description (français) *</label>
+                    <textarea name="description" rows="6" required
+                              placeholder="Description du poste, missions, profil recherché..."
+                              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100"
+                    >{{ old('description', $offre->description ?? '') }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Description (anglais)</label>
+                    <textarea name="description_en" rows="6"
+                              placeholder="Job description, missions, required profile..."
+                              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100"
+                    >{{ old('description_en', $offre->description_en ?? '') }}</textarea>
+                </div>
+            </div>
+
+            {{-- Type de contrat + Département --}}
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Type de contrat *</label>
+                    <input type="text" name="contract_type"
+                           value="{{ old('contract_type', $offre->contract_type ?? '') }}"
+                           placeholder="CDI, CDD, Temporaire..."
+                           required
+                           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Département</label>
+                    <input type="text" name="department"
+                           value="{{ old('department', $offre->department ?? '') }}"
+                           placeholder="Direction Technique, RH..."
+                           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100">
+                </div>
+            </div>
+
+            {{-- Localisation + Date limite --}}
+            <div class="grid gap-4 sm:grid-cols-2">
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Localisation</label>
+                    <input type="text" name="location"
+                           value="{{ old('location', $offre->location ?? '') }}"
+                           placeholder="Alger, Oran..."
+                           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-800 mb-1.5">Date limite de candidature</label>
+                    <input type="date" name="deadline"
+                           value="{{ old('deadline', isset($offre) && $offre->deadline ? $offre->deadline->format('Y-m-d') : '') }}"
+                           class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100">
+                </div>
+            </div>
+
+            {{-- Statut --}}
+            <div>
+                <label class="block text-sm font-medium text-slate-800 mb-1.5">Statut *</label>
+                <select name="status" required
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-sm focus:border-red-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-red-100">
+                    <option value="active" {{ old('status', $offre->status ?? 'active') === 'active' ? 'selected' : '' }}>Actif (visible sur le site)</option>
+                    <option value="closed" {{ old('status', $offre->status ?? '') === 'closed' ? 'selected' : '' }}>Fermé (masqué du site)</option>
+                </select>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+                <a href="{{ route('admin.offre-emplois.index') }}"
+                   class="inline-flex items-center rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                    Annuler
+                </a>
+                <button type="submit"
+                        class="inline-flex items-center rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-red-700 transition-colors">
+                    {{ isset($offre) ? 'Mettre à jour' : 'Créer l\'offre' }}
+                </button>
+            </div>
+        </form>
+    </div>
+@endsection

@@ -135,6 +135,11 @@ class ActualiteController extends Controller
                     ];
 
                     if ($existingPost) {
+                        // Si le post a été édité localement, ne pas écraser les modifications
+                        if ($existingPost->locally_edited) {
+                            $synced++;
+                            continue;
+                        }
                         // Mettre à jour le post existant
                         $existingPost->update($data);
                         $updated++;

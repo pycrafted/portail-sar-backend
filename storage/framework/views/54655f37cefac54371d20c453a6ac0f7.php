@@ -1,3 +1,5 @@
+
+
 <?php $__env->startSection('title', 'Demandes de stage'); ?>
 
 <?php $__env->startSection('content'); ?>

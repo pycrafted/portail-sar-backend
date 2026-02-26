@@ -22,11 +22,13 @@ class Actualite extends Model
         'linkedin_url',
         'is_from_linkedin',
         'linkedin_post_id',
+        'locally_edited',
     ];
 
     protected $casts = [
         'date' => 'datetime',
         'is_from_linkedin' => 'boolean',
+        'locally_edited' => 'boolean',
     ];
 
     /**

@@ -60,7 +60,7 @@ class AdminActualiteController extends Controller
 
         Actualite::create($validated);
 
-        return redirect()->route('admin.actualites')->with('success', 'Actualité créée avec succès !');
+        return redirect()->route('admin.actualites.index')->with('success', 'Actualité créée avec succès !');
     }
 
     /**
@@ -71,9 +71,9 @@ class AdminActualiteController extends Controller
         $actualite = Actualite::findOrFail($id);
 
         $validated = $request->validate([
-            'title' => 'required|string|max:255',
+            'title' => 'required|string',
             'content' => 'required|string',
-            'title_en' => 'nullable|string|max:255',
+            'title_en' => 'nullable|string',
             'content_en' => 'nullable|string',
             'date' => 'required|date',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
@@ -93,9 +93,12 @@ class AdminActualiteController extends Controller
             $validated['image'] = 'actualites/' . $imageName;
         }
 
+        // Marquer comme édité localement → protégé contre la sync LinkedIn
+        $validated['locally_edited'] = true;
+
         $actualite->update($validated);
 
-        return redirect()->route('admin.actualites')->with('success', 'Actualité mise à jour avec succès !');
+        return redirect()->route('admin.actualites.index')->with('success', 'Actualité mise à jour avec succès !');
     }
 
     /**
@@ -112,7 +115,18 @@ class AdminActualiteController extends Controller
 
         $actualite->delete();
 
-        return redirect()->route('admin.actualites')->with('success', 'Actualité supprimée avec succès !');
+        return redirect()->route('admin.actualites.index')->with('success', 'Actualité supprimée avec succès !');
+    }
+
+    /**
+     * Réactive la sync LinkedIn pour cette actualité (retire la protection locale)
+     */
+    public function unlockSync($id)
+    {
+        $actualite = Actualite::findOrFail($id);
+        $actualite->update(['locally_edited' => false]);
+
+        return redirect()->route('admin.actualites.index')->with('success', 'Synchronisation LinkedIn réactivée pour cette actualité.');
     }
 }
 

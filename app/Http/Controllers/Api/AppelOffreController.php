@@ -15,40 +15,19 @@ class AppelOffreController extends Controller
     public function index(Request $request): JsonResponse
     {
         $locale = $this->getLocale($request);
-        $status = $request->query('status'); // 'active', 'closed', ou null pour tous
+        $status = $request->query('status');
 
         $query = AppelOffre::query();
 
-        // Filtrer par statut
         if ($status === 'active') {
             $query->active();
         } elseif ($status === 'closed') {
             $query->closed();
         }
 
-        // Trier par date de publication (plus récent en premier)
         $appelOffres = $query->orderBy('publish_date', 'desc')->get();
 
-        $data = $appelOffres->map(function ($ao) use ($locale) {
-            // Statut effectif basé sur la date limite : si la deadline est passée, on considère l'AO comme clôturé
-            $effectiveStatus = $ao->deadline->isPast() ? 'closed' : $ao->status;
-
-            return [
-                'id' => $ao->id,
-                'reference' => $ao->reference,
-                'title' => $ao->getLocalizedTitle($locale),
-                'title_en' => $ao->title_en,
-                'description' => $ao->getLocalizedDescription($locale),
-                'description_en' => $ao->description_en,
-                'category' => $ao->category,
-                'deadline' => $ao->deadline->format('Y-m-d'),
-                'publish_date' => $ao->publish_date->format('Y-m-d'),
-                'status' => $effectiveStatus,
-                'documents' => $ao->documents ?? [],
-                'days_until_deadline' => $ao->getDaysUntilDeadline(),
-                'is_urgent' => $ao->isUrgent(),
-            ];
-        });
+        $data = $appelOffres->map(fn($ao) => $this->formatAo($ao, $locale));
 
         return response()->json($data);
     }
@@ -59,42 +38,47 @@ class AppelOffreController extends Controller
     public function show(Request $request, $id): JsonResponse
     {
         $locale = $this->getLocale($request);
-        $ao = AppelOffre::findOrFail($id);
+        $ao     = AppelOffre::findOrFail($id);
 
-        // Statut effectif basé sur la date limite : si la deadline est passée, on considère l'AO comme clôturé
-        $effectiveStatus = $ao->deadline->isPast() ? 'closed' : $ao->status;
-
-        $data = [
-            'id' => $ao->id,
-            'reference' => $ao->reference,
-            'title' => $ao->getLocalizedTitle($locale),
-            'description' => $ao->getLocalizedDescription($locale),
-            'category' => $ao->category,
-            'deadline' => $ao->deadline->format('Y-m-d'),
-            'publish_date' => $ao->publish_date->format('Y-m-d'),
-            'status' => $effectiveStatus,
-            'documents' => $ao->documents ?? [],
-            'days_until_deadline' => $ao->getDaysUntilDeadline(),
-            'is_urgent' => $ao->isUrgent(),
-        ];
-
-        return response()->json($data);
+        return response()->json($this->formatAo($ao, $locale));
     }
 
-    /**
-     * Détecte la locale depuis la requête
-     */
+    // ── Helpers ──────────────────────────────────────────────────────────────
+
+    private function formatAo(AppelOffre $ao, string $locale): array
+    {
+        $effectiveStatus = $ao->deadline->isPast() ? 'closed' : $ao->status;
+        $documents       = $ao->documents ?? [];
+
+        // URL publique du PDF (premier document)
+        $pdfUrl = null;
+        if (!empty($documents) && isset($documents[0]['path'])) {
+            $pdfUrl = config('app.url') . '/storage/' . $documents[0]['path'];
+        }
+
+        return [
+            'id'                  => $ao->id,
+            'reference'           => $ao->reference,
+            'title'               => $ao->getLocalizedTitle($locale),
+            'description'         => $ao->getLocalizedDescription($locale),
+            'category'            => $ao->category,
+            'deadline'            => $ao->deadline->format('Y-m-d'),
+            'publish_date'        => $ao->publish_date->format('Y-m-d'),
+            'status'              => $effectiveStatus,
+            'documents'           => $documents,
+            'pdf_url'             => $pdfUrl,
+            'days_until_deadline' => $ao->getDaysUntilDeadline(),
+            'is_urgent'           => $ao->isUrgent(),
+        ];
+    }
+
     private function getLocale(Request $request): string
     {
         $locale = $request->query('locale');
-        
+
         if (!$locale) {
             $acceptLanguage = $request->header('Accept-Language', '');
-            if (stripos($acceptLanguage, 'en') !== false) {
-                $locale = 'en';
-            } else {
-                $locale = 'fr';
-            }
+            $locale = stripos($acceptLanguage, 'en') !== false ? 'en' : 'fr';
         }
 
         return $locale;

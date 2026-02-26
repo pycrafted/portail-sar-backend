@@ -70,9 +70,6 @@
                         Catégorie
                     </th>
                     <th class="px-4 sm:px-6 py-3 text-left text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
-                        Budget
-                    </th>
-                    <th class="px-4 sm:px-6 py-3 text-left text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
                         Date limite
                     </th>
                     <th class="px-4 sm:px-6 py-3 text-left text-xs font-semibold uppercase tracking-[0.08em] text-slate-500">
@@ -117,10 +114,6 @@
                                 <?php echo e(ucfirst($ao->category)); ?>
 
                             </span>
-                        </td>
-                        <td class="px-4 sm:px-6 py-3 whitespace-nowrap text-sm text-slate-900">
-                            <?php echo e($ao->budget); ?>
-
                         </td>
                         <td class="px-4 sm:px-6 py-3 whitespace-nowrap">
                             <div class="text-sm text-slate-900">
@@ -168,7 +161,7 @@
                     </tr>
                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                     <tr>
-                        <td colspan="7" class="px-4 sm:px-6 py-12 text-center text-sm text-slate-500">
+                        <td colspan="6" class="px-4 sm:px-6 py-12 text-center text-sm text-slate-500">
                             Aucun appel d’offres. Créez-en un pour commencer.
                         </td>
                     </tr>
