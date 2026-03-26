@@ -21,10 +21,21 @@ class OffreEmploi extends Model
         'department',
         'deadline',
         'status',
+        'positions_count',
+        'missions',
+        'missions_en',
+        'profile',
+        'profile_en',
+        'detail_url',
     ];
 
     protected $casts = [
-        'deadline' => 'date',
+        'deadline'        => 'date',
+        'positions_count' => 'integer',
+        'missions'        => 'array',
+        'missions_en'     => 'array',
+        'profile'         => 'array',
+        'profile_en'      => 'array',
     ];
 
     public function getLocalizedTitle(string $locale = 'fr'): string
@@ -41,6 +52,22 @@ class OffreEmploi extends Model
             return $this->description_en;
         }
         return $this->description;
+    }
+
+    public function getLocalizedMissions(string $locale = 'fr'): array
+    {
+        if ($locale === 'en' && !empty($this->missions_en)) {
+            return $this->missions_en;
+        }
+        return $this->missions ?? [];
+    }
+
+    public function getLocalizedProfile(string $locale = 'fr'): array
+    {
+        if ($locale === 'en' && !empty($this->profile_en)) {
+            return $this->profile_en;
+        }
+        return $this->profile ?? [];
     }
 
     public function scopeActive($query)

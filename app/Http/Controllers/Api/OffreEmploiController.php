@@ -25,15 +25,19 @@ class OffreEmploiController extends Controller
     private function format(OffreEmploi $offre, string $locale): array
     {
         return [
-            'id'            => $offre->id,
-            'title'         => $offre->getLocalizedTitle($locale),
-            'description'   => $offre->getLocalizedDescription($locale),
-            'contract_type' => $offre->contract_type,
-            'location'      => $offre->location,
-            'department'    => $offre->department,
-            'deadline'      => $offre->deadline?->format('Y-m-d'),
-            'status'        => $offre->status,
-            'created_at'    => $offre->created_at->format('Y-m-d'),
+            'id'              => $offre->id,
+            'title'           => $offre->getLocalizedTitle($locale),
+            'description'     => $offre->getLocalizedDescription($locale),
+            'contract_type'   => $offre->contract_type,
+            'location'        => $offre->location,
+            'department'      => $offre->department,
+            'deadline'        => $offre->deadline?->format('Y-m-d'),
+            'status'          => $offre->status,
+            'created_at'      => $offre->created_at->format('Y-m-d'),
+            'positions_count' => $offre->positions_count ?? 1,
+            'missions'        => $offre->getLocalizedMissions($locale),
+            'profile'         => $offre->getLocalizedProfile($locale),
+            'detail_url'      => $offre->detail_url,
         ];
     }
 

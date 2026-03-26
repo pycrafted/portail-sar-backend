@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ActualiteController;
+use App\Http\Controllers\Api\SearchController;
 use App\Http\Controllers\Api\SarController;
 use App\Http\Controllers\Api\InternshipApplicationController;
 use App\Http\Controllers\Api\AppelOffreSoumissionController;
@@ -49,6 +50,9 @@ Route::post('/internships/applications', [InternshipApplicationController::class
 
 // Messages de contact
 Route::post('/contact', [ContactMessageController::class, 'store']);
+
+// Recherche globale
+Route::get('/search', [SearchController::class, 'search']);
 
 // Jours sans accident (section Sécurité)
 Route::get('/safety/days-without-accident', function () {
